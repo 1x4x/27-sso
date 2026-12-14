@@ -1,0 +1,20 @@
+@page
+@model Portal.IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<title>SSO portal</title>
+<h1>SSO portal</h1>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <p>Signed in as @User.Identity.Name</p>
+    <p><a href="@Model.Reports">Open reports</a></p>
+    <form method="post" asp-page-handler="Logout"><button>Sign out of both apps</button></form>
+}
+else
+{
+    <form method="post">
+        <label>Demo password <input type="password" name="password" required /></label>
+        <label><input type="checkbox" name="remember" value="true" /> Stay signed in for 30 days</label>
+        <button>Sign in</button>
+        <div asp-validation-summary="All"></div>
+    </form>
+}

@@ -1,0 +1,7 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject IConfiguration Config
+<title>Reports</title>
+<h1>Private reports</h1>
+<p>Signed in as @User.Identity?.Name</p>
+<a href="@(Config["Sso:Portal"] ?? "https://localhost:7101/")">Go to portal to sign out</a>
