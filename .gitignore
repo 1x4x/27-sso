@@ -6,3 +6,4 @@ obj/
 *.pem
 .env
 keys/
+*.db*

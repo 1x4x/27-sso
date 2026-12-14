@@ -1,0 +1,6 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,Reporter")]
+<title>Restricted report</title>
+<h1>Restricted report</h1>
+<p>Only administrators and reporters can view this page.</p>
+<a href="/">Back to Reports</a>

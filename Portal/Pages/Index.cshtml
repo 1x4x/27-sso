@@ -1,20 +1,33 @@
 @page
 @model Portal.IndexModel
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
-<title>SSO portal</title>
-<h1>SSO portal</h1>
+<title>Account portal</title>
+<h1>Account portal</h1>
 @if (User.Identity?.IsAuthenticated == true)
 {
     <p>Signed in as @User.Identity.Name</p>
     <p><a href="@Model.Reports">Open reports</a></p>
+    @if (User.IsInRole("Admin"))
+    {
+        <p><a href="/Roles">Manage roles</a></p>
+    }
     <form method="post" asp-page-handler="Logout"><button>Sign out of both apps</button></form>
 }
 else
 {
+    <div asp-validation-summary="All"></div>
+    <h2>Sign in</h2>
     <form method="post">
-        <label>Demo password <input type="password" name="password" required /></label>
+        <label>Username <input name="username" autocomplete="username" required /></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" required /></label>
         <label><input type="checkbox" name="remember" value="true" /> Stay signed in for 30 days</label>
         <button>Sign in</button>
-        <div asp-validation-summary="All"></div>
+    </form>
+    <h2>Create account</h2>
+    <p>Use at least 12 characters with uppercase, lowercase, a digit and a symbol.</p>
+    <form method="post" asp-page-handler="Register">
+        <label>Username <input name="username" autocomplete="username" required /></label>
+        <label>Password <input type="password" name="password" autocomplete="new-password" required /></label>
+        <button>Register</button>
     </form>
 }

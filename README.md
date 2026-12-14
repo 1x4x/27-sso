@@ -1,35 +1,44 @@
 # 27-sso
 
-Two .NET 10 Razor Pages apps share a protected authentication cookie. Reports challenges anonymous requests by redirecting to Portal. Portal signs in a single demo user and redirects to Reports. Checking Stay signed in persists the cookie for 30 days. Sign out from Portal and refresh Reports to check logout.
+Two .NET 10 Razor Pages apps use ASP.NET Core Identity, one SQL Server database and a shared encrypted cookie. Portal owns registration, login, logout and role assignments. Reports requires login. Its /Private page also requires Reporter or Admin. Registration is open and grants neither role.
 
-## Run locally
+## Start on Windows
 
-Install the .NET 10 SDK and trust a localhost development certificate with `dotnet dev-certs https --trust`. From the repository root in PowerShell, run these lines in two terminals.
+Install the .NET 10 SDK and SQL Server LocalDB. Run `dotnet dev-certs https --trust` for localhost. Open two PowerShell terminals at the repository root. In **both** set
 
 ```powershell
 $env:Sso__Keys = Join-Path $env:LOCALAPPDATA '27-sso/keys'
+$env:ConnectionStrings__Accounts = 'Server=(localdb)\MSSQLLocalDB;Database=Sso27;Integrated Security=True;TrustServerCertificate=True'
+```
+
+For development without SQL Server, also set these in both terminals before initialization. SQLite is enabled only in Development.
+
+```powershell
+$env:Sso__Sqlite = 'true'
+$env:ConnectionStrings__Accounts = "Data Source=$env:LOCALAPPDATA\Sso27.db"
+```
+
+In the first terminal build and initialize a **new, dedicated database** before opening registration. Use PowerShell 7 and a unique password with 12+ characters, upper and lowercase, a digit and a symbol.
+
+```powershell
 dotnet build
+$env:BootstrapPassword = Read-Host 'Initial admin password' -MaskInput
+try { dotnet run --project Portal --no-build -- --initialize }
+finally { Remove-Item Env:BootstrapPassword }
 ```
 
-In the first terminal run
+Check initialization succeeded before starting the apps. This creates the schema with EnsureCreated, seeds Admin and Reporter and creates the user `admin`. It refuses to promote an existing user. Omit BootstrapPassword for subsequent role seeding. EnsureCreated does not upgrade existing databases. Use reviewed migrations for schema changes. To inspect the provider's table creation SQL run `dotnet run --project Portal --no-build -- --schema`.
 
-```powershell
-$env:DemoPassword = [guid]::NewGuid().ToString()
-$env:DemoPassword
-dotnet run --project Portal --no-build
-```
+Start `dotnet run --project Portal --no-build` in terminal one and `dotnet run --project Reports --no-build` in terminal two.
 
-In the second terminal run
+1. Visit https://localhost:7102/ and register a user. Reports opens automatically. Visit /Private to verify HTTP 403.
+2. In a separate browser profile sign in at https://localhost:7101/ as admin. Return to Portal, select Manage roles, find the registered username and grant Reporter.
+3. Refresh /Private as the first user. Revoke Reporter and refresh again. Role claims are revalidated on each authenticated request, which adds database traffic. Administrators cannot edit their own roles.
+4. Sign out via Portal and refresh Reports. Select Stay signed in at login to persist the cookie for up to 30 days. Logout deletes the browser cookie and does not invalidate stolen copies.
 
-```powershell
-dotnet run --project Reports --no-build
-```
+## Subdomains
 
-Open https://localhost:7102/ and use the password printed in the first terminal. Cookies are shared across localhost ports. Use a separate browser profile if other localhost applications are running.
-
-## Test on subdomains
-
-In a private development environment, map portal.example.test and reports.example.test to loopback and configure a trusted HTTPS certificate covering both names. In both terminals before starting the apps set
+For private testing map portal.example.test and reports.example.test to loopback and configure a trusted HTTPS certificate covering both names. Before launching both processes set
 
 ```powershell
 $env:Sso__Domain = 'example.test'
@@ -37,16 +46,14 @@ $env:Sso__Portal = 'https://portal.example.test:7101/'
 $env:Sso__Reports = 'https://reports.example.test:7102/'
 ```
 
-Visit the Reports URL using the configured hostname. Set only trusted fixed URLs. Every participating process needs the same key directory, application name, scheme, cookie name, domain and path. SharedSso.cs is compiled into both projects via Directory.Build.props.
+Use the configured URLs. Localhost testing relies on cookies being shared across ports. Only use fixed trusted redirect URLs. SharedSso.cs is compiled into both projects via Directory.Build.props. All instances must share the Identity database, key directory, application name, Identity.Application scheme and cookie settings.
 
 ## Verification
 
-After building, run `python smoke.py` with Python 3.10+ from the root. It starts both processes on loopback ports 17101 and 17102, uses temporary keys and manually forwards the cookie over HTTP. It checks redirects, password rejection, cookie attributes, cross-app authentication, tamper rejection and cookie deletion. Verify browser domain handling and TLS separately.
+Run `python smoke.py` after building with Python 3.10+ installed. The test starts both apps on loopback ports 17101 and 17102 with temporary SQLite data and keys. It exercises registration, sign-in, role grants and revocation, tamper rejection and logout. It manually forwards cookies over HTTP. Test browser domain handling, HTTPS and SQL Server separately.
 
-## Before production
+## Deployment considerations
 
-Portal deliberately requires Development. Keep the demo private. Replace its password check with real account authentication and lockout controls. For ASP.NET Core Identity configure the existing application cookie and match the Identity.Application scheme in every consumer. Enforce permissions separately in each app. Keep keys outside the web root, restrict filesystem access and configure encryption at rest. The sample stores keys unencrypted. Logout clears the browser cookie and does not revoke copies.
-
-Only share a domain cookie when every subdomain is trusted. Apps with the keys can issue tickets for each other. Use OpenID Connect for independent trust boundaries.
+Only share cookies across trusted subdomains. Any service with the keys can mint tickets. Restrict key storage outside the web root and add encryption at rest. The sample stores keys unencrypted. Use a validated SQL Server certificate and least-privilege runtime credentials. Keep secrets in a secret store. Review open registration, abuse protection, account recovery and administrator MFA before public use. Each app must enforce its own permissions.
 
 [Microsoft cookie sharing guide](https://learn.microsoft.com/aspnet/core/security/cookie-sharing)

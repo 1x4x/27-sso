@@ -1,0 +1,22 @@
+@page
+@model Portal.RolesModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<title>Manage roles</title>
+<a href="/">Portal</a>
+<h1>Manage roles</h1>
+<form method="get"><label>Username <input name="username" required /></label><button>Find user</button></form>
+<div asp-validation-summary="All"></div>
+@if (Model.Account is { } account)
+{
+    <h2>@account.UserName</h2>
+    @foreach (var role in new[] { "Admin", "Reporter" })
+    {
+        var member = Model.Memberships.Contains(role);
+        <form method="post">
+            <input type="hidden" name="id" value="@account.Id" />
+            <input type="hidden" name="role" value="@role" />
+            <input type="hidden" name="grant" value="@(!member)" />
+            <button disabled="@(account.UserName == User.Identity?.Name)">@(member ? "Remove" : "Grant") @role</button>
+        </form>
+    }
+}
