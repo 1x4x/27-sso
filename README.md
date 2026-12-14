@@ -1,5 +1,17 @@
 # 27-sso
 
+## Can one login work across subdomains?
+
+> is there a way to login from my C# blazor or.net core web app 1 time and stay logged in on all other web apps that are located in different subdomains
+
+**Yes.** Sign in at `portal.example.test`, then open `reports.example.test` in the same browser. The browser sends the shared cookie to both apps, and Reports validates it without asking for your password again. Select **Stay signed in** during login to keep the session across browser restarts for up to 30 days.
+
+This is single sign-on (SSO). Only share a domain cookie when you trust every subdomain. Each app still decides what the signed-in user can access.
+
+## How the sample works
+
+The same approach works with server-side Blazor when the ASP.NET Core host handles cookie authentication. For standalone Blazor WebAssembly, a backend must validate the cookie and enforce permissions. Keep the shared encryption keys on the server.
+
 Two .NET 10 Razor Pages apps use ASP.NET Core Identity, one SQL Server database and a shared encrypted cookie. Portal owns registration, login, logout and role assignments. Reports requires login. Its /Private page also requires Reporter or Admin. Registration is open and grants neither role.
 
 ## Start on Windows
