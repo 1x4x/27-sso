@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="164" viewBox="0 0 960 164">
+<rect width="960" height="164" rx="18" fill="#101c33"/>
+<g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+<g fill="#fff" font-size="26" font-weight="bold"><text x="155" y="85">Portal</text><text x="805" y="85">Reports</text></g>
+<g fill="#cbd9ee" font-size="18"><text x="155" y="116">Enter password once</text><text x="805" y="116">Already signed in</text></g>
+<g stroke="#60e6c6" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M302 88H658l-13 -13m13 13-13 13"/><rect x="144" y="31" width="22" height="17" rx="3"/><path d="M148 31v-5a7 7 0 0 1 14 0v5M793 35l8 8 17-18"/></g>
+<text x="480" y="66" fill="#60e6c6" font-size="20">Shared encrypted cookie</text>
+<text x="480" y="120" fill="#b3c5e1" font-size="17">Same browser profile</text></g></svg>

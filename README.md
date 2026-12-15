@@ -1,12 +1,29 @@
-# 27-sso
+# 27-sso · One login, two websites
 
-## Can one login work across subdomains?
+Sign in once at **Portal** and open **Reports** without typing your password again. These two ASP.NET Core apps share an encrypted authentication cookie across trusted subdomains.
 
-> is there a way to login from my C# blazor or.net core web app 1 time and stay logged in on all other web apps that are located in different subdomains
+![Portal accepts the password once. Reports validates the shared cookie and opens without a second prompt.](docs/flow.svg)
 
-**Yes.** Sign in at `portal.example.test`, then open `reports.example.test` in the same browser. The browser sends the shared cookie to both apps, and Reports validates it without asking for your password again. Select **Stay signed in** during login to keep the session across browser restarts for up to 30 days.
+## 🔑 Try it as Alex
 
-This is single sign-on (SSO). Only share a domain cookie when you trust every subdomain. Each app still decides what the signed-in user can access.
+After [starting both apps](#start-on-windows), use an existing account in one browser profile. The example uses `alex`. The default setup uses two localhost ports. The [subdomain setup](#subdomains) gives each site its own hostname.
+
+1. **Sign in at Portal.** Open [Portal](https://localhost:7101/) and enter your credentials once. Portal sets the cookie and redirects you to [Reports](https://localhost:7102/).
+2. **Check Reports.** You should see **Private reports** and **Signed in as alex**. Bookmark Reports and open it in a new tab. As long as the cookie is valid, the page opens directly.
+3. **Compare both sites.** Follow **Go to portal to sign out**. Portal shows the same username. Select **Sign out of both apps**, then refresh Reports to see the login page again.
+
+![Portal sign-in form with the optional Stay signed in checkbox and account registration](docs/login.png)
+
+| 🏠 Portal · portal.example.test | 📊 Reports · reports.example.test |
+| --- | --- |
+| ![Portal shows alex and a sign-out button](docs/portal.png) | ![Reports shows alex without a sign-in form](docs/reports.png) |
+
+*Screenshots show the repository’s Razor pages rendered locally with a sample identity.*
+
+**Stay signed in for 30 days** keeps the cookie across browser restarts. Leave it unchecked to try SSO within a single browser session.
+
+> [!IMPORTANT]
+> Only share a domain cookie when you trust every subdomain. Each app still decides what the signed-in user can access. For example, Alex can open Reports, but needs the Reporter or Admin role to view `/Private`.
 
 ## How the sample works
 
